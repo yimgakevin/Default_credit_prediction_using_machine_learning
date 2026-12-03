@@ -1,96 +1,155 @@
-Credit Default Risk Modeling – Binary Classification
+<!--
+  📌 À pousser à la racine du repo Default_credit_prediction_using_machine_learning
+     (remplace le README.md existant — les liens relatifs pointent vers les fichiers du repo).
+-->
+# 💳 Credit Default Risk Modeling — Binary Classification
 
-🎯 Project Objectives
+<div align="center">
 
-- Build a robust binary classification model to identify customers at risk of payment default.
+**[🇬🇧 English](#english)** · **[🇫🇷 Français](#francais)**
 
-- Analyze explanatory factors influencing this risk to better understand business drivers.
+</div>
 
-- Rigorously evaluate model performance and provide reliable local and global interpretation of predictions.
+<div align="center">
 
-🏢 Business Problem
+[![Python](https://img.shields.io/badge/Python-3.x-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![statsmodels](https://img.shields.io/badge/statsmodels-Logit%20%2B%20audit-7A9EBF?style=for-the-badge)](https://www.statsmodels.org/)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-F79302?style=for-the-badge&logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
+[![XGBoost](https://img.shields.io/badge/XGBoost-GridSearchCV-643C69?style=for-the-badge)](https://xgboost.readthedocs.io/)
+[![LightGBM](https://img.shields.io/badge/LightGBM-RandomizedSearchCV-00A67D?style=for-the-badge)](https://lightgbm.readthedocs.io/)
+[![SHAP](https://img.shields.io/badge/SHAP-global-1F77B4?style=for-the-badge)](https://shap.readthedocs.io/)
+[![LIME](https://img.shields.io/badge/LIME-local-84CC16?style=for-the-badge)](https://github.com/marcotcr/lime)
 
-A financial company wants to anticipate customer payment defaults based on their characteristics (payment history, credit amount, employment status, etc.). The goal is to develop an accurate predictive model to identify risky customers, optimize collection strategies, and improve credit portfolio management.
+</div>
 
-🛠️ Skills Developed
+---
 
-- Mastery of logistic regression via statsmodels for rigorous statistical modeling and hypothesis testing.
+<a id="english"></a>
 
-- Implementation and hyperparameter tuning of boosting algorithms (LightGBM, XGBoost) using GridSearchCV and RandomizedSearchCV.
+# 🇬🇧 English
 
-- Use of Random Forest for classification, with and without hyperparameter optimization.
+**Binary classification of credit card payment default**, with rigorous statistical modeling, hyperparameter-optimized boosting, and full model interpretability (LIME + SHAP).
 
-- Application of advanced interpretability methods LIME and SHAP for local and global model explanation.
+## 🎯 Objectives
 
-- Comprehensive performance evaluation with confusion matrices, ROC curves, AUC, and classical metrics (precision, recall, F1-score).
+- Build a robust classifier to identify customers at risk of payment default.
+- Analyze the explanatory factors of default risk to understand the business drivers.
+- Evaluate performance rigorously and deliver reliable **local and global** interpretations of predictions.
 
-📂 Data
+## 🏢 Business problem
 
-Dataset: Credit Card Default Dataset
+A financial company wants to anticipate customer payment defaults from their characteristics (payment history, credit amount, demographics…), in order to identify risky customers, optimize collection strategies and improve credit-portfolio management.
 
-Source: Kaggle
-https://www.kaggle.com/datasets/uciml/default-of-credit-card-clients-dataset
+## 📂 Data
 
-Description: Customer data including payment history, credit limits, demographics, etc.
+- **Dataset**: [Credit Card Default Dataset (UCI)](https://www.kaggle.com/datasets/uciml/default-of-credit-card-clients-dataset) — 30,000 clients from Taiwan, payment history, credit limit, demographics (23 raw features, 59 after encoding).
+- **Class imbalance**: ~22% of defaults — handled with **oversampling, undersampling and SMOTE**, and the accuracy/recall trade-off is explicitly measured (see Results).
+- A complete automated EDA is provided: [`my_data_report (1).html`](<my_data_report (1).html>) (ydata-profiling report).
 
-📝 Project Steps
+## 🛠️ Methodology
 
-1️⃣ Data Preparation
+1. **Data preparation** — quality checks (missing values, outliers, typing), exploratory analysis, resampling strategies for class imbalance.
+2. **Statistical modeling — logistic regression (statsmodels `Logit`)** — variable selection, interpretation of coefficients, and a **full assumptions audit**: multicollinearity (**VIF**), linearity, significance tests, outliers, **Durbin–Watson** autocorrelation.
+3. **Boosting — XGBoost & LightGBM** — hyperparameter optimization via **GridSearchCV** (540 candidates, 1,620 fits) and **RandomizedSearchCV** (30 candidates).
+4. **Random Forest** — with and without hyperparameter tuning.
+5. **Evaluation** — confusion matrices, precision/recall/F1, **ROC curves & AUC**, comparison original vs. resampled data.
+6. **Interpretability** — **LIME** for local (instance-level) explanations, **SHAP** for global variable impacts.
 
-- Import and initial exploration of the dataset.
+## 📊 Results (from the notebook)
 
-- Data quality checks (handling missing values, outlier detection and treatment, variable typing).
+| Model | Data | Accuracy | ROC AUC | Recall (class 1) |
+|-------|------|----------|---------|------------------|
+| Logistic regression | Original | 0.82 | 0.76 | 0.20 |
+| Logistic regression | Undersampled | 0.75 | — | 0.59 |
+| Random Forest | Original | 0.81 | — | 0.36 |
+| XGBoost | Original (test) | 0.82 | **0.78** | 0.36 |
+| LightGBM | Original (train) | 0.85 | 0.89 | 0.44 |
 
-- Class balancing using oversampling, undersampling, and SMOTE techniques to address natural imbalance.
+> 💡 The resampling analysis shows the classic imbalanced-learning trade-off: undersampling **triples default-class recall (0.20 → 0.59)** at the cost of ~7 points of accuracy — a deliberate business choice (missed defaults cost more than false alarms), made explicit rather than hidden.
 
-2️⃣ Modeling
+## 📈 Key visualizations
 
-a) Logistic Regression with Statsmodels
-
-Rigorous selection of relevant explanatory variables.
-
-Construction of a statistical model, interpretation of coefficients, and validation of assumptions (linearity, absence of multicollinearity, significance tests, detection of outliers, autocorrelation).
-
-b) Boosting Models
-
-- Implementation of LightGBM and XGBoost algorithms.
-
-Hyperparameter optimization via exhaustive (GridSearchCV) and random search (RandomizedSearchCV).
-
-c) Random Forest
-
-Modeling with Random Forest and comparison of results with and without hyperparameter tuning.
-
-3️⃣ Performance Evaluation
-
-- Detailed analysis of confusion matrices (false positives, false negatives).
-
-- Calculation and interpretation of metrics: precision, recall, F1-score.
-
-- Plotting ROC curves and computing AUC to assess discriminative ability.
-
-4️⃣ Model Interpretation
-
-- Use of LIME for local, instance-level explanations.
-
-- Use of SHAP for global interpretation and visualization of variable impacts.
-
-📊 Key Visualizations
-
-- Histograms of payment defaults by customer segments.
-
-- Heatmaps of correlations between explanatory variables.
-
+- Histograms of defaults by customer segment, correlation heatmaps.
 - Comparative ROC curves for all models.
+- Logistic-regression coefficient plots.
+- LIME instance explanations and SHAP summary/dependence plots.
 
-- Regression coefficient plots to describe influential factors.
+## 📁 Repository structure
 
-- LIME and SHAP plots illustrating variable importance at local and global levels.
+```text
+Default_credit_prediction_using_machine_learning/
+├── README.md                     # this file
+├── my_data_report (1).html       # automated EDA report (ydata-profiling)
+├── Default_credit.zip            # full analysis notebook: Default_credit.ipynb
+└── .gitignore
+```
 
-📢 Conclusions & Recommendations
+> 📌 The notebook (96 MB with embedded outputs) is packaged as a zip to keep the repo light. Download `Default_credit.zip`, extract and open `Default_credit.ipynb` in Jupyter/Colab.
 
-- Identification of the riskiest customer profiles with key explanatory variables.
+📚 Part of my main portfolio: [machine-learning](https://github.com/yimgakevin/machine-learning) — 15+ ML/DL/bioinformatics projects.
 
-- Assessment of model robustness and suitability for operational use.
+---
 
- - Suggestions for future improvements: enriching the dataset, calibrating classification thresholds, integrating new explanatory variables.
+<a id="francais"></a>
+
+# 🇫🇷 Français
+
+**Classification binaire du défaut de paiement carte de crédit**, avec modélisation statistique rigoureuse, boosting optimisé en hyperparamètres et explicabilité complète (LIME + SHAP).
+
+## 🎯 Objectifs
+
+- Construire un classifieur robuste pour identifier les clients à risque de défaut de paiement.
+- Analyser les facteurs explicatifs de ce risque pour en comprendre les déterminants métier.
+- Évaluer rigoureusement les performances et livrer des interprétations **locales et globales** fiables des prédictions.
+
+## 🏢 Problème métier
+
+Une société financière souhaite anticiper les défauts de paiement de ses clients à partir de leurs caractéristiques (historique de paiement, montant du crédit, profil démographique…), afin d'identifier les clients à risque, d'optimiser les stratégies de recouvrement et d'améliorer la gestion du portefeuille de crédit.
+
+## 📂 Données
+
+- **Jeu de données** : [Credit Card Default Dataset (UCI)](https://www.kaggle.com/datasets/uciml/default-of-credit-card-clients-dataset) — 30 000 clients taïwanais, historique de paiement, limite de crédit, données démographiques (23 variables brutes, 59 après encodage).
+- **Déséquilibre des classes** : ~22 % de défauts — traité par **oversampling, undersampling et SMOTE**, avec mesure explicite du compromis précision/rappel (voir Résultats).
+- Une EDA automatisée complète est fournie : [`my_data_report (1).html`](<my_data_report (1).html>) (rapport ydata-profiling).
+
+## 🛠️ Méthodologie
+
+1. **Préparation des données** — contrôles qualité (valeurs manquantes, valeurs aberrantes, typage), analyse exploratoire, stratégies de rééchantillonnage du déséquilibre.
+2. **Modélisation statistique — régression logistique (statsmodels `Logit`)** — sélection des variables, interprétation des coefficients et **audit complet des hypothèses** : multicolinéarité (**VIF**), linéarité, tests de significativité, valeurs aberrantes, autocorrélation (**Durbin–Watson**).
+3. **Boosting — XGBoost & LightGBM** — optimisation des hyperparamètres via **GridSearchCV** (540 candidats, 1 620 ajustements) et **RandomizedSearchCV** (30 candidats).
+4. **Random Forest** — avec et sans optimisation des hyperparamètres.
+5. **Évaluation** — matrices de confusion, précision/rappel/F1, **courbes ROC & AUC**, comparaison données originales vs. rééchantillonnées.
+6. **Explicabilité** — **LIME** pour les explications locales (par instance), **SHAP** pour l'impact global des variables.
+
+## 📊 Résultats (issus du notebook)
+
+| Modèle | Données | Accuracy | ROC AUC | Rappel (classe 1) |
+|--------|---------|----------|---------|-------------------|
+| Régression logistique | Originale | 0,82 | 0,76 | 0,20 |
+| Régression logistique | Undersampled | 0,75 | — | 0,59 |
+| Random Forest | Originale | 0,81 | — | 0,36 |
+| XGBoost | Originale (test) | 0,82 | **0,78** | 0,36 |
+| LightGBM | Originale (train) | 0,85 | 0,89 | 0,44 |
+
+> 💡 L'analyse du rééchantillonnage met en évidence le compromis classique de l'apprentissage déséquilibré : l'undersampling **triple le rappel de la classe défaut (0,20 → 0,59)** au prix de ~7 points d'accuracy — un choix métier délibéré (un défaut manqué coûte plus cher qu'une fausse alerte), rendu explicite plutôt que caché.
+
+## 📈 Visualisations clés
+
+- Histogrammes des défauts par segment client, heatmaps de corrélations.
+- Courbes ROC comparatives de tous les modèles.
+- Tracés des coefficients de la régression logistique.
+- Explications LIME par instance et tracés résumé/dépendance SHAP.
+
+## 📁 Structure du dépôt
+
+```text
+Default_credit_prediction_using_machine_learning/
+├── README.md                     # ce fichier
+├── my_data_report (1).html       # rapport EDA automatisé (ydata-profiling)
+├── Default_credit.zip            # notebook complet d'analyse : Default_credit.ipynb
+└── .gitignore
+```
+
+> 📌 Le notebook (96 Mo avec sorties embarquées) est packaged en zip pour alléger le dépôt. Téléchargez `Default_credit.zip`, extrayez et ouvrez `Default_credit.ipynb` dans Jupyter/Colab.
+
+📚 Fait partie de mon portfolio principal : [machine-learning](https://github.com/yimgakevin/machine-learning) — 15+ projets ML/DL/bio-informatique.
